@@ -1,3 +1,4 @@
+<img width="1454" height="827" alt="r2r-month-end-close-pack" src="https://github.com/user-attachments/assets/54e33f42-bf55-4b3a-af81-f18c2ea26513" />
 # r2r-month-end-close-pack
 6-tab Excel Record to Report (R2R) month-end close pack (India, UK, Ireland) with interactive slicer dashboard, ERP-style JE register, BS reconciliations, flux variance analysis, and adjusted trial balance.
 # Multi-Country R2R Month-End Close Pack (`Meridian Global Systems Ltd.`)
