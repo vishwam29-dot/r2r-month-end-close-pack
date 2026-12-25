@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>R2R Month-End Close Dashboard — Nov 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root { --navy: #1B2A4A; --steel: #2E5A88; --bg: #F3F4F6; --card: #FFFFFF; --border: #E2E8F0; --text: #1E293B; --muted: #64748B; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { background: var(--navy); color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: 0.2px; }
+  header p { margin: 3px 0 0; font-size: 12.5px; color: #CBD5E1; }
+  .container { max-width: 1280px; margin: 20px auto; padding: 0 20px 40px; }
+  .filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; background: var(--card); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); align-items: center; }
+  .filters label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+  .filters select, .filters button { padding: 6px 10px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 13px; background: #fff; cursor: pointer; }
+  .filters button { background: var(--steel); color: #fff; border: none; margin-left: auto; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi .val { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--navy); }
+  .kpi.green .val { color: #137333; } .kpi.amber .val { color: #B06000; } .kpi.steel .val { color: var(--steel); }
+  .kpi .sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .charts { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 850px) { .charts { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 14px; color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th { background: var(--steel); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-Completed { background: #E6F4EA; color: #137333; }
+  .b-In-Review { background: #FEF7E0; color: #B06000; }
+  .b-In-Progress { background: #DBEAFE; color: #1D4ED8; }
+  .b-Pending { background: #F1F5F9; color: #475569; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>R2R Month-End Close Dashboard — Meridian Global Systems (Nov 2026)</h1>
+    <p>Multi-Country Record to Report Pack (India, UK &amp; Ireland) &bull; Interactive Slicer View</p>
+  </div>
+  <div style="font-size:12px; color:#CBD5E1;">Prepared by Vishwa Muthuraman</div>
+</header>
+<div class="container">
+  <div class="filters">
+    <div><label for="fEntity">Entity:</label><select id="fEntity"><option value="All">All Entities</option><option>India</option><option>UK</option><option>Ireland</option></select></div>
+    <div><label for="fProc">Workstream:</label><select id="fProc"><option value="All">All Workstreams</option><option>Journal Entries</option><option>Reconciliations</option><option>Reporting</option></select></div>
+    <div><label for="fStatus">Status:</label><select id="fStatus"><option value="All">All Statuses</option><option>Completed</option><option>In Review</option><option>In Progress</option><option>Pending</option></select></div>
+    <div><label for="fPrep">Preparer:</label><select id="fPrep"><option value="All">All Preparers</option><option>Vishwa M.</option><option>Ananya R.</option><option>Rahul N.</option><option>Priya K.</option></select></div>
+    <button onclick="resetFilters()">Reset Slicers</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total Close Tasks</div><div class="val" id="kTotal">0</div><div class="sub">WD-1 to WD+5</div></div>
+    <div class="kpi green"><div class="lbl">Completed</div><div class="val" id="kDone">0</div><div class="sub">Signed off</div></div>
+    <div class="kpi amber"><div class="lbl">In Review / Progress</div><div class="val" id="kWIP">0</div><div class="sub">Active items</div></div>
+    <div class="kpi green"><div class="lbl">Completion Rate</div><div class="val" id="kPct">0%</div><div class="sub">Close progress</div></div>
+    <div class="kpi green"><div class="lbl">JE Batch Check</div><div class="val">$124.7k</div><div class="sub">Dr = Cr ($0.00 diff)</div></div>
+    <div class="kpi green"><div class="lbl">Recon &amp; TB Diff</div><div class="val">$0.00</div><div class="sub">All balanced</div></div>
+  </div>
+  <div class="charts">
+    <div class="card"><h3>Close Task Status Mix</h3><div style="height:245px;"><canvas id="donutChart"></canvas></div></div>
+    <div class="card"><h3>Completion by R2R Workstream</h3><div style="height:245px;"><canvas id="barChart"></canvas></div></div>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <h3>Month-End Close Checklist &amp; Maker-Checker Log</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Day</th><th>Entity</th><th>Workstream</th><th>Task Description</th><th>Preparer</th><th>Reviewer</th><th>Status</th><th>Notes / Blockers</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const raw = [{"Task_ID": "R2R-01", "Close_Day": "WD-1", "Entity": "India", "R2R_Process": "Journal Entries", "Task_Description": "Post monthly payroll accrual & employer statutory PF/ESI", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "Completed", "Notes": "Matched HR register; JE-2026-1101 posted."}, {"Task_ID": "R2R-02", "Close_Day": "WD+1", "Entity": "UK", "R2R_Process": "Journal Entries", "Task_Description": "Post prepaid insurance & SaaS license amortization", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Completed", "Notes": "Auto-schedule verified; JE-2026-1102 posted."}, {"Task_ID": "R2R-03", "Close_Day": "WD+1", "Entity": "Ireland", "R2R_Process": "Journal Entries", "Task_Description": "Post fixed asset depreciation run (straight-line)", "Preparer": "Ananya R.", "Reviewer": "Karthik S.", "Status": "Completed", "Notes": "FAR ties to GL; JE-2026-1103 posted."}, {"Task_ID": "R2R-04", "Close_Day": "WD+2", "Entity": "India", "R2R_Process": "Reconciliations", "Task_Description": "Bank reconciliation \u2014 HDFC Operating & EEFC USD accounts", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "Completed", "Notes": "$0.00 unexplained diff; 2 unpresented checks."}, {"Task_ID": "R2R-05", "Close_Day": "WD+2", "Entity": "UK", "R2R_Process": "Reconciliations", "Task_Description": "Prepaid expenses sub-ledger to GL tie-out", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Completed", "Notes": "Ties exactly to $42,000 closing schedule."}, {"Task_ID": "R2R-06", "Close_Day": "WD+2", "Entity": "Ireland", "R2R_Process": "Journal Entries", "Task_Description": "Post FX revaluation for EUR/USD trade receivables", "Preparer": "Rahul N.", "Reviewer": "Karthik S.", "Status": "Completed", "Notes": "ECB closing rate applied; JE-2026-1104."}, {"Task_ID": "R2R-07", "Close_Day": "WD+3", "Entity": "India", "R2R_Process": "Journal Entries", "Task_Description": "Post intercompany shared-services recharge to UK entity", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "Completed", "Notes": "Invoice #IC-2611 issued; bilateral match OK."}, {"Task_ID": "R2R-08", "Close_Day": "WD+3", "Entity": "UK", "R2R_Process": "Reconciliations", "Task_Description": "Accrued liabilities rollforward & utility estimates", "Preparer": "Ananya R.", "Reviewer": "Priya K.", "Status": "In Review", "Notes": "Manager checking Q4 audit fee accrual basis."}, {"Task_ID": "R2R-09", "Close_Day": "WD+3", "Entity": "Ireland", "R2R_Process": "Reconciliations", "Task_Description": "Intercompany payable confirmation with India & UK", "Preparer": "Rahul N.", "Reviewer": "Karthik S.", "Status": "In Progress", "Notes": "Awaiting email sign-off on $1,500 FX rounding."}, {"Task_ID": "R2R-10", "Close_Day": "WD+4", "Entity": "All", "R2R_Process": "Reporting", "Task_Description": "Complete MoM Flux & Variance Analysis (>$10k / >10%)", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Completed", "Notes": "All material swings explained in Tab 5."}, {"Task_ID": "R2R-11", "Close_Day": "WD+4", "Entity": "All", "R2R_Process": "Reporting", "Task_Description": "Final Adjusted Trial Balance check (Dr = Cr = $0.00 diff)", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "Completed", "Notes": "Tab 6 balances to $0.00."}, {"Task_ID": "R2R-12", "Close_Day": "WD+5", "Entity": "UK", "R2R_Process": "Reporting", "Task_Description": "Submit Nov 2026 reporting pack to Group Controller", "Preparer": "Priya K.", "Reviewer": "Director", "Status": "Pending", "Notes": "Held until R2R-08 accrual review clears."}];
+const statuses = ["Completed","In Review","In Progress","Pending"];
+const sColors = { "Completed":"#10B981","In Review":"#F59E0B","In Progress":"#3B82F6","Pending":"#94A3B8" };
+let dChart, bChart;
+
+function resetFilters() {
+  ["fEntity","fProc","fStatus","fPrep"].forEach(id => document.getElementById(id).value = "All");
+  render();
+}
+function badgeClass(s) { return "badge b-" + s.replace(/\s+/g, "-"); }
+function render() {
+  const fe = document.getElementById("fEntity").value;
+  const fpr = document.getElementById("fProc").value;
+  const fs = document.getElementById("fStatus").value;
+  const fpp = document.getElementById("fPrep").value;
+  const rows = raw.filter(r =>
+    (fe==="All" || r.Entity===fe || (fe!=="All" && r.Entity==="All")) &&
+    (fpr==="All" || r.R2R_Process===fpr) &&
+    (fs==="All" || r.Status===fs) &&
+    (fpp==="All" || r.Preparer===fpp)
+  );
+  const total = rows.length;
+  const done = rows.filter(r => r.Status==="Completed").length;
+  const wip = rows.filter(r => r.Status==="In Review" || r.Status==="In Progress").length;
+  document.getElementById("kTotal").textContent = total;
+  document.getElementById("kDone").textContent = done;
+  document.getElementById("kWIP").textContent = wip;
+  document.getElementById("kPct").textContent = total ? ((done/total)*100).toFixed(1)+"%" : "0%";
+
+  document.getElementById("tbody").innerHTML = rows.map(r =>
+    `<tr><td><b>${r.Task_ID}</b></td><td>${r.Close_Day}</td><td>${r.Entity}</td><td>${r.R2R_Process}</td><td>${r.Task_Description}</td><td>${r.Preparer}</td><td>${r.Reviewer}</td><td><span class="${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Notes}</td></tr>`
+  ).join("");
+
+  const sCounts = statuses.map(s => rows.filter(r => r.Status===s).length);
+  if (dChart) dChart.destroy();
+  dChart = new Chart(document.getElementById("donutChart"), {
+    type: "doughnut",
+    data: { labels: statuses, datasets: [{ data: sCounts, backgroundColor: statuses.map(s => sColors[s]), borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } }
+  });
+
+  const procs = ["Journal Entries","Reconciliations","Reporting"];
+  const ds = statuses.map(s => ({ label: s, backgroundColor: sColors[s], data: procs.map(p => rows.filter(r => r.R2R_Process===p && r.Status===s).length) }));
+  if (bChart) bChart.destroy();
+  bChart = new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: { labels: procs, datasets: ds },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, ticks: { stepSize: 1 } } }, plugins: { legend: { position: "bottom" } } }
+  });
+}
+["fEntity","fProc","fStatus","fPrep"].forEach(id => document.getElementById(id).addEventListener("change", render));
+render();
+</script>
+</body>
+</html>
